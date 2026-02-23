@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+      
+    <meta charset="UTF-8" />
+      <title>Happy Birthday Lolia 💜</title>
+      
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+      <!-- Handwritten font -->
+      
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+      <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #6a0dad, #b57edc);
+            color: white;
+            text-align: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+        }
+
+        /* Cake & Candles */
+        .cake {
+            position: relative;
+            font-size: 90px;
+            margin: 20px 0;
+        }
+
+        .candles {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 14px;
+        }
+
+        .flame {
+            width: 12px;
+            height: 24px;
+            background: radial-gradient(circle, #f3c4ff 0%, #c77dff 50%, #7b2cbf 100%);
+            border-radius: 50%;
+            animation: flicker 0.15s infinite alternate;
+            box-shadow: 0 0 12px #c77dff, 0 0 24px #9d4edd;
+        }
+
+        @keyframes flicker {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(0.85) translateY(2px);
+            }
+        }
+
+        .flame.out {
+            opacity: 0;
+            animation: none;
+        }
+
+        /* Smoke */
+        .smoke {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: smokeUp 2.5s forwards;
+        }
+
+        @keyframes smokeUp {
+            from {
+                opacity: 0.8;
+                transform: translateY(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-60px) scale(2);
+            }
+        }
+
+        /* Wish text */
+        .wish-text {
+            font-size: 1rem;
+            opacity: 0.85;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Gift button */
+        .gift-btn {
+            margin-top: 25px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #8e2de2, #c77dff);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .gift-btn.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Secret message */
+        .secret-message {
+            display: none;
+            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 20px;
+            border-radius: 20px;
+            max-width: 500px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .secret-message::after {
+            content: "▍";
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            50%,
+            100% {
+                opacity: 1;
+            }
+
+            25%,
+            75% {
+                opacity: 0;
+            }
+        }
+
+        /* Lilo glow */
+        .name-glow {
+            font-family: 'Pacifico', cursive;
+            color: #e0aaff;
+            text-shadow: 0 0 6px #c77dff, 0 0 14px #9d4edd, 0 0 24px #7b2cbf;
+            font-size: 1.15em;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 8px;
+            height: 14px;
+            top: -20px;
+            animation: fall 3s linear forwards;
+            z-index: 9999;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+          <h1>🎉 Happy Birthday Lolia! 💜</h1>
+
+          <div class="cake">
+                🎂
+                <div class="candles">
+                      <span class="flame"></span>
+                      <span class="flame"></span>
+                      <span class="flame"></span>
+                    </div>
+              </div>
+
+          <p id="wishText" class="wish-text">
+                ✨ Make a wish… then blow out the candles 💜
+              </p>
+
+          <button id="giftBtn" class="gift-btn locked" disabled>
+                🔒 Make a wish first
+              </button>
+
+          <div id="secret" class="secret-message"></div>
+    </div>
+
+    <!-- Soft wish sound -->
+    <audio id="wishSound" preload="auto">
+          
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1c1a6c2e3f.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let blownOut = false;
+
+        /* Confetti */
+        function createConfetti() {
+            const confetti = document.createElement("div");
+            confetti.classList.add("confetti");
+            const colors = ["#c77dff", "#9d4edd", "#ffffff"];
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.left = Math.random() * 100 + "vw";
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 4000);
+        }
+
+        /* Gift open */
+        function openGift() {
+            const secret = document.getElementById("secret");
+            secret.style.display = "block";
+            secret.innerHTML = "";
+
+            const message = `💜 Hey Lilo,
+thank you for being in my life.
+
+My favorite laughing partner, even when we don’t know why we’re laughing.
+Thank you for listening to my long ah complaints and always trying to find a solution for me.
+
+You’re truly the best friend I could ever ask for.
+I love you. 💜✨`;
+
+            let index = 0;
+            let buffer = "";
+
+            function typeLetter() {
+                if (index < message.length) {
+                    buffer += message[index++];
+                    secret.innerHTML = buffer
+                        .replace(/\bLilo\b/g, `<span class="name-glow">Lilo</span>`)
+                        .replace(/\n/g, "<br>");
+                    setTimeout(typeLetter, 35);
+                }
+            }
+
+            typeLetter();
+
+            for (let i = 0; i < 80; i++) createConfetti();
+        }
+
+        /* Blow candles */
+        function blowOutCandles() {
+            document.querySelectorAll(".flame").forEach(flame => {
+                flame.classList.add("out");
+
+                const smoke = document.createElement("div");
+                smoke.classList.add("smoke");
+                flame.parentElement.appendChild(smoke);
+                setTimeout(() => smoke.remove(), 3000);
+            });
+
+            document.getElementById("wishText").style.display = "none";
+            document.getElementById("wishSound").play();
+
+            const btn = document.getElementById("giftBtn");
+            btn.disabled = false;
+            btn.classList.remove("locked");
+            btn.textContent = "🎁 Open Your Gift";
+            btn.onclick = openGift;
+        }
+
+        /* Microphone detection */
+        (async function initMic() {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const audioContext = new AudioContext();
+            const analyser = audioContext.createAnalyser();
+            const mic = audioContext.createMediaStreamSource(stream);
+            mic.connect(analyser);
+            analyser.fftSize = 256;
+
+            const data = new Uint8Array(analyser.frequencyBinCount);
+
+            function detect() {
+                if (blownOut) return;
+                analyser.getByteFrequencyData(data);
+                const volume = data.reduce((a, b) => a + b) / data.length;
+                if (volume > 45) {
+                    blownOut = true;
+                    blowOutCandles();
+                }
+                requestAnimationFrame(detect);
+            }
+
+            detect();
+        })();
+    </script>
+
+</body>
+
+</html>
